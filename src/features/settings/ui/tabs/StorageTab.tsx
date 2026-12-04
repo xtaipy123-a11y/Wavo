@@ -9,6 +9,7 @@ import { useTranslation } from "@/languages";
 import { localPlaylists } from "@/shared/api/localPlaylists";
 import { MusicStatsPanel } from "@/features/cloud/MusicStatsPanel";
 import { CloudStatusPanel } from "@/features/cloud/CloudStatusPanel";
+import RecapAdminPanel from "@/features/recap/ui/RecapAdminPanel";
 import { notifyLibraryChanged } from "@/features/library/hooks/usePlaylists";
 import cleanDuckAnimationData from "@/assets/animations/clean_duck.json";
 import {
@@ -615,6 +616,7 @@ export function StorageTab({ searchQuery: _searchQuery }: { searchQuery?: string
 
       <CloudStatusPanel />
       <MusicStatsPanel />
+      <RecapAdminPanel />
 
       <div className="mt-auto flex items-center gap-[8px] pt-4">
         <Button

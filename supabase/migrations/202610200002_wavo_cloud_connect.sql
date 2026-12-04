@@ -64,7 +64,7 @@ begin
   if owner is null then raise exception 'Sign in required' using errcode = '28000'; end if;
   if p_kind not in ('like', 'album', 'artist', 'catalog_playlist', 'playlist', 'history', 'queue', 'settings', 'theme', 'smart_rule', 'privacy') or
      p_document_id is null or char_length(p_document_id) not between 1 and 500 or
-     p_payload is null or octet_length(p_payload::text) > case when p_kind = 'playlist' then 2000000 else 500000 end or
+     p_payload is null or octet_length(p_payload::text) > (case when p_kind = 'playlist' then 2000000 else 500000 end) or
      p_deleted is null or p_base_revision is null or p_base_revision < 0 or p_mutation_id is null then
     raise exception 'Invalid sync document' using errcode = '22023';
   end if;

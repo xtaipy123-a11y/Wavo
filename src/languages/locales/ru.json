@@ -55,7 +55,7 @@
     "app": {
       "name": "Wavo",
       "description": "Больше того, что тебе нравится",
-      "version": "Версия 0.156.1"
+      "version": "Версия 0.156.2"
     },
     "sidebar": {
       "home": "Главная",
@@ -702,7 +702,6 @@
       "file_too_large": "Размер файла не должен превышать 30 МБ",
       "read_error": "Не удалось прочитать файл изображения"
     },
-
     "audio_data": {
       "description": "Качество стриминга, офлайн-кеш и диагностика соединения."
     },
@@ -1095,5 +1094,225 @@
     "downloaded_desc": "Перезапустите Wavo для установки версии {version}.",
     "install_button": "Перезапустить",
     "error_title": "Ошибка обновления"
+  },
+  "recap": {
+    "brand": "Wavo Recap",
+    "loading": "Собираем твой год в музыке…",
+    "countdown": {
+      "label": "Обратный отсчёт Wavo Recap",
+      "today": "Твой Wavo Recap {year} уже сегодня",
+      "headline": "Твой Wavo Recap {year} через {days} дн.",
+      "subtitle": "Мы добавляем последние штрихи к твоему году в музыке."
+    },
+    "banner": {
+      "footer": "Твой год прослушивания, красиво рассказан"
+    },
+    "archive": {
+      "title": "ТВОИ ПРОШЛЫЕ RECAP",
+      "subtitle": "Каждый год, проведённый с Wavo, сохранён таким, каким он был.",
+      "current_description": "Твой текущий recap доступен. Возвращайся в любой момент.",
+      "badge": "Архив",
+      "open": "Открыть recap"
+    },
+    "admin": {
+      "title": "Настройки Wavo Recap",
+      "description": "Переопредели автоматический сезон с 1 декабря по 31 января, тексты и статус публикации. Оставь поля пустыми, чтобы использовать расписание по умолчанию.",
+      "resolved_year": "Отчётный год",
+      "resolved_window": "Окно сезона",
+      "timezone": "Часовой пояс",
+      "access": "Доступ",
+      "access_open": "Открыт",
+      "access_closed": "Закрыт",
+      "launch_date": "Дата запуска",
+      "end_date": "Дата окончания",
+      "reporting_year": "Переопределение отчётного года",
+      "timezone_override": "Переопределение часового пояса",
+      "headline": "Заголовок",
+      "subtitle": "Подзаголовок",
+      "cta": "Текст кнопки",
+      "badge": "Текст бейджа",
+      "artwork": "URL изображения",
+      "countdown_days": "Дней до запуска",
+      "accentFrom": "Основной акцент",
+      "accentVia": "Средний акцент",
+      "accentTo": "Конечный акцент",
+      "visible": "Баннер виден",
+      "published": "Опубликовано",
+      "countdown_enabled": "Показывать обратный отсчёт",
+      "save": "Сохранить настройки",
+      "reset": "Сбросить на авто",
+      "preview": "Предпросмотр recap",
+      "hint": "Изменения сразу сохраняются локально. Администраторы Supabase также публикуют их для всех клиентов.",
+      "saved_cloud": "Настройки recap опубликованы.",
+      "saved_local": "Настройки recap сохранены на этом устройстве.",
+      "save_failed": "Не удалось сохранить настройки recap.",
+      "reset_done": "Автоматическое расписание recap восстановлено."
+    },
+    "experience": {
+      "intro_subtitle": "Год ночных повторов, неожиданных находок и песен, которые стали твоими. Давай оглянёмся назад.",
+      "minutes_short": "мин",
+      "artists_short": "исполнителей",
+      "plays_short": "прослушиваний",
+      "empty_body": "Для этого года пока недостаточно истории прослушиваний. Включи что-нибудь любимое и загляни позже.",
+      "chapter_minutes": "Глава 01 · Время",
+      "minutes_title": "Ты подарил музыке своё время",
+      "minutes_label": "минут прослушано",
+      "hours_equivalent": "Это примерно {hours} часов музыки.",
+      "active_days": "Активных дней",
+      "plays_label": "Всего прослушиваний",
+      "top_month": "Лучший месяц",
+      "unique_albums": "Альбомы",
+      "chapter_artists": "Глава 02 · Исполнители",
+      "artists_title": "Голоса, которые определили твой год",
+      "artist_share": "{percent}% твоего прослушивания досталось исполнителю №1.",
+      "no_artists": "Для этого года пока нет данных об исполнителях.",
+      "chapter_tracks": "Глава 03 · Песни",
+      "tracks_title": "Песни, к которым ты возвращался",
+      "no_tracks": "Для этого года пока нет данных о песнях.",
+      "chapter_albums": "Глава 04 · Альбомы",
+      "albums_title": "Пластинки, которые остались с тобой",
+      "no_albums": "Для этого года пока нет данных об альбомах.",
+      "album_note": "{album} — твой самый прослушиваемый альбом года.",
+      "chapter_personality": "Глава 05 · Характер",
+      "no_genres": "Пока недостаточно данных о жанрах, чтобы описать твой звук.",
+      "chapter_share": "Глава 07 · Поделиться",
+      "share_title": "Забери свой год с собой",
+      "share_archive_note": "Это твой оригинальный архивный recap. Поделись им точно таким, каким он был.",
+      "share_body": "Скачай карточку для соцсетей или скопируй готовую подпись.",
+      "download_card": "Скачать карточку",
+      "copy_card": "Скопировать карточку",
+      "copy_caption": "Скопировать подпись",
+      "replay": "Повторить recap",
+      "back_home": "На главную",
+      "card_downloaded": "Твоя карточка recap готова.",
+      "card_failed": "Не удалось создать карточку.",
+      "card_copied": "Карточка recap скопирована.",
+      "caption_copied": "Подпись скопирована.",
+      "copy_failed": "Нет доступа к буферу обмена.",
+      "close": "Закрыть recap",
+      "archive": "Архив",
+      "sound_on": "Включить саундтрек recap",
+      "sound_off": "Выключить саундтрек recap",
+      "now_playing": "Сейчас играет",
+      "card_design": "Дизайн карточки",
+      "card_unit": "Единица времени",
+      "back": "Назад",
+      "chapter": "Глава",
+      "start": "Начать",
+      "next": "Далее",
+      "finish": "Готово",
+      "save_playlist": "Сохранить топ-{count} как плейлист",
+      "playlist_saving": "Создаём плейлист…",
+      "playlist_saved": "Плейлист из {count} треков сохранён в твоей библиотеке.",
+      "playlist_failed": "Не удалось создать плейлист.",
+      "playlist_title": "Wavo Recap {year} · Топ-{count}",
+      "playlist_description": "Твои самые прослушиваемые треки {year} года, отсортированные по времени прослушивания.",
+      "playlist_open": "Открыть плейлист",
+      "chapter_listening_age": "Глава 06 · Музыкальный возраст",
+      "listening_age_title": "Твой музыкальный возраст",
+      "listening_age_years": "лет",
+      "listening_age_body": "Твой музыкальный вкус звучит как у человека в возрасте {age} лет.",
+      "listening_age_era": "Тебя больше всего тянет к музыке {start}–{end}.",
+      "listening_age_loading": "Считаем твой музыкальный возраст…",
+      "listening_age_unavailable": "Пока недостаточно дат релиза",
+      "listening_age_unavailable_body": "Нужно ещё несколько топ-треков с годом релиза. Слушай дальше и заглядывай позже.",
+      "listening_age_basis": "На основе {count} топ-треков · {percent}% твоей топ-музыки",
+      "listening_age_decade_share": "{decade}: {percent}% твоей топ-музыки",
+      "decade_label": "{decade}-е",
+      "open_artist": "Открыть исполнителя",
+      "play_track": "Слушать",
+      "chart_hint": "Нажми на месяц, чтобы увидеть время прослушивания",
+      "month_minutes": "{month}: {minutes} минут",
+      "swipe_hint": "Свайпай или используй стрелки, чтобы переключать главы"
+    },
+    "unavailable": {
+      "error_title": "Не удалось загрузить recap",
+      "before_title": "Твой recap уже близко",
+      "ended_title": "Этот recap завершён",
+      "hidden_title": "Этот recap недоступен",
+      "error_body": "Что-то пошло не так при подготовке твоего года прослушивания. Попробуй ещё раз.",
+      "before_body": "Wavo Recap {year} стартует 1 декабря.",
+      "ended_body": "Сезон Wavo Recap {year} завершился {start}. Ты всё ещё можешь найти его в прошлых recap.",
+      "hidden_body": "Этот recap ещё не опубликован или ссылка недоступна.",
+      "back_home": "На главную",
+      "retry": "Повторить"
+    },
+    "personality": {
+      "superfan": {
+        "title": "Суперфанат",
+        "description": "Один исполнитель определил твой год. Ты не просто слушал — ты был частью."
+      },
+      "explorer": {
+        "title": "Исследователь",
+        "description": "Ты гнался за каждым звуком, который цеплял слух. Твой год был путешествием, а не плейлистом."
+      },
+      "devoted": {
+        "title": "Преданный слушатель",
+        "description": "Ты нашёл песни, которые важны, и дал им место, чтобы расти."
+      },
+      "marathon": {
+        "title": "Марафонец",
+        "description": "Ты вложил в это часы. Музыка была не фоном — главным событием."
+      },
+      "genre-obsessed": {
+        "title": "Фанат жанра",
+        "description": "Ты нашёл свой звук и сделал его домом."
+      },
+      "eclectic": {
+        "title": "Эклектичный слух",
+        "description": "Ни один жанр не удержал тебя. Твой вкус продолжал двигаться — и в этом суть."
+      },
+      "newcomer": {
+        "title": "Открывающий акт",
+        "description": "Твоя история только начинается. Слушай дальше — следующий год твой."
+      }
+    },
+    "card": {
+      "brand": "WAVO RECAP",
+      "my_year": "МОЙ ГОД В МУЗЫКЕ",
+      "top_song": "ТОП-ТРЕК",
+      "top_artists": "ТОП-ИСПОЛНИТЕЛИ",
+      "personality": "МУЗЫКАЛЬНЫЙ ХАРАКТЕР",
+      "empty": "Твой первый recap уже скоро.",
+      "footer": "wavo",
+      "design": "Дизайн карточки",
+      "unit": "Единица времени",
+      "design_aurora": "Aurora",
+      "design_editorial": "Editorial",
+      "design_pulse": "Pulse",
+      "unit_minutes": "Минуты",
+      "unit_hours": "Часы",
+      "unit_days": "Дни",
+      "unit_weeks": "Недели",
+      "unit_minutes_label": "МИНУТ ПРОСЛУШАНО",
+      "unit_hours_label": "ЧАСОВ ПРОСЛУШАНО",
+      "unit_days_label": "ДНЕЙ ПРОСЛУШАНО",
+      "unit_weeks_label": "НЕДЕЛЬ ПРОСЛУШАНО",
+      "caption_minutes": "{value} минут музыки",
+      "caption_hours": "{value} часов музыки",
+      "caption_days": "{value} дней музыки",
+      "caption_weeks": "{value} недель музыки",
+      "caption_artist": "Топ-исполнитель: {artist}",
+      "caption_song": "Топ-трек: {song}",
+      "caption_personality": "Музыкальный характер: {personality}",
+      "caption_age": "Музыкальный возраст: {age}"
+    },
+    "playlist_page": {
+      "badge": "Recap",
+      "eyebrow": "WAVO RECAP",
+      "title": "Топ-{count} за {year}",
+      "subtitle": "Твои самые прослушиваемые треки {year} года, отсортированные по времени прослушивания.",
+      "back": "Назад в библиотеку",
+      "open_recap": "Открыть recap",
+      "play_all": "Слушать всё",
+      "shuffle": "Перемешать",
+      "add_to_queue": "В очередь",
+      "tracklist": "Треклист",
+      "track_count": "{count} треков",
+      "added_to_queue": "Добавлено в очередь",
+      "missing_title": "Плейлист не найден",
+      "missing_body": "Этот recap-плейлист больше недоступен.",
+      "loading": "Загружаем твой recap-плейлист…"
+    }
   }
 }

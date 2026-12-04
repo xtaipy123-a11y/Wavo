@@ -17,7 +17,7 @@ import {
   LinkLine,
 } from "@mingcute/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LuHeadphones, LuPencil, LuTrash2, LuText, LuShuffle, LuRepeat, LuThumbsDown } from "react-icons/lu";
+import { LuHeadphones, LuPencil, LuTrash2, LuText, LuShuffle, LuRepeat } from "react-icons/lu";
 import Button from "@/shared/ui/Button";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
 import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
@@ -117,8 +117,7 @@ function LibraryPlaylistContent() {
   const [searchParams] = useSearchParams();
   const id = searchParams.get("id");
   const isLikesMode = id === "likes";
-  const isDislikedMode = id === "disliked";
-  const isReadOnlyMode = isLikesMode || isDislikedMode;
+  const isReadOnlyMode = isLikesMode;
   const decodedId = id ? decodeURIComponent(id) : null;
   const scrollRef = useRef<HTMLDivElement>(null);
   const { t, locale } = useTranslation();
@@ -148,18 +147,6 @@ function LibraryPlaylistContent() {
   const isLoading = isLikesMode ? likesLoading : playlistLoading;
 
   const viewData = (() => {
-    if (isDislikedMode) {
-      const tracks: Track[] = dislikedTracks.map((track) => ({ ...track }));
-      return {
-        title: t("library.disliked_songs"),
-        bio: t("library.disliked_songs_description"),
-        countLabel: t("common.tracks", { count: tracks.length }),
-        coverUrl: "",
-        coverUrls: [] as string[],
-        tracks,
-        revision: 0,
-      };
-    }
     if (isLikesMode) {
       if (!likesData) return null;
       const tracks: Track[] = (likesData.tracks ?? []).map((t) => ({
@@ -229,11 +216,9 @@ function LibraryPlaylistContent() {
   // Disliked tracks stay visible in playlists but are greyed out.
   const currentTracks = rawTracks;
 
-  const playbackContext = isDislikedMode
-    ? "disliked"
-    : decodedId
-      ? `playlist:${decodedId}`
-      : viewData?.title;
+  const playbackContext = decodedId
+    ? `playlist:${decodedId}`
+    : viewData?.title;
   const repeatAll = usePlayerStore(
     (state) => state.repeat === "all" && state.playbackContext === playbackContext,
   );
@@ -565,9 +550,7 @@ function LibraryPlaylistContent() {
                       viewData.coverUrls ??
                       (viewData.coverUrl ? [viewData.coverUrl] : []);
                     if (urls.length === 0) {
-                      return isDislikedMode ? (
-                        <LuThumbsDown size={48} className={hasCustomBg ? "text-white" : "text-zinc-400 dark:text-zinc-500"} />
-                      ) : isLikesMode ? (
+                      return isLikesMode ? (
                         <HeartFill size={48} className={hasCustomBg ? "text-white" : "text-zinc-400 dark:text-zinc-500"} />
                       ) : (
                         <PlaylistFill size={48} className={hasCustomBg ? "text-white" : "text-border-alpha-33"} />
@@ -757,7 +740,6 @@ function LibraryPlaylistContent() {
                       )}
 
                       <div className="flex items-center gap-[8px] w-full">
-                        {!isDislikedMode && (
                         <Button
                           variant={hasCustomBg ? "glass-action" : "outline"}
                           onClick={handleAddToQueue}
@@ -792,7 +774,6 @@ function LibraryPlaylistContent() {
                           </AnimatePresence>
                           <span className="truncate">{t("common.add_to_queue")}</span>
                         </Button>
-                        )}
 
                         <Button
                           variant={hasCustomBg ? "glass-action" : "outline"}
@@ -963,8 +944,7 @@ function LibraryPlaylistContent() {
                       playlistTitle={viewData.title}
                       playlistCoverUrl={viewData.coverUrl}
                       allTracks={currentTracks}
-                      contextOverride={isDislikedMode ? "disliked" : undefined}
-                      isDisliked={!isDislikedMode && dislikedIds.has(track.id)}
+                      isDisliked={dislikedIds.has(track.id)}
                       showReorderHandle={canReorder}
                       onGrabStart={
                         canReorder && !isDragging

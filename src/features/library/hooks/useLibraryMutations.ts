@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { api } from "@/shared/api";
 import { notifyLibraryChanged, evictPlaylistFromCache } from "./usePlaylists";
 import { applyOptimisticLike, applyOptimisticUnlike, settleOptimisticLike } from "./useLikedTracks";
+import { forgetRecapPlaylist } from "@/features/recap/recapPlaylistRegistry";
 import type { Track } from "@/shared/types";
 
 type Options = {
@@ -104,6 +105,7 @@ export function useRemoveExternalItem() {
           const res = await api.deletePlaylist(id);
           // purge any saved collection reference in case it was both created and saved
           await api.removeCollection("playlists", id).catch(() => {});
+          forgetRecapPlaylist(id);
           return res;
         } catch (err: unknown) {
           if (isOwned === true) {

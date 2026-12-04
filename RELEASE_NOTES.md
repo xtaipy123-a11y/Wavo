@@ -1,3 +1,24 @@
+# Neu in Wavo 0.156.2
+
+## Added
+
+- **Wavo Recap:** Der Jahresrückblick erscheint vom 1. Dezember bis 31. Januar als Banner auf der Startseite und führt in acht Kapiteln durch Hörzeit, Top-Künstler, Lieblingssongs, Alben, Hörtyp, musikalisches Alter und Teilen. Die Saison, Texte und Veröffentlichung lassen sich im Admin-Bereich steuern.
+- **Musikalisches Alter:** Wavo ermittelt aus den Hörzeiten je Release-Jahrzehnt ein musikalisches Alter und zeigt die Verteilung als interaktive Balken mit abspielbaren Titeln und Künstlerlinks.
+- **Recap-Playlist:** Am Ende des Rückblicks entsteht eine Playlist mit den 50 meistgehörten Songs nach Hörzeit. Sie lässt sich speichern und erhält eine eigene Seite mit Recap-Optik und eigenem Symbol.
+- **Teilen-Karten:** Der Recap lässt sich als Bild mit drei Designs und frei wählbarer Zeiteinheit (Minuten, Stunden, Tage, Wochen) exportieren; Vorschau, Download und Kopieren nutzen dieselbe Darstellung.
+- **Recap-Soundtrack:** Jedes Kapitel startet einen anderen Ausschnitt aus den Lieblingssongs, begrenzt auf wenige Sekunden.
+
+## Changes
+
+- **Recap komplett übersetzt:** Der Rückblick und alle Teilen-Karten folgen der App-Sprache in Englisch, Deutsch, Spanisch, Russisch und Ukrainisch.
+- **Vergangene Recaps:** Ein Archiv zeigt frühere Jahre unverändert und schreibgeschützt.
+- **Banner mit echter Kunst:** Farben und Collage des Banners stammen aus echten Covers, Alben und Künstlerbildern; ohne persönliche Daten greifen neutrale Akzente.
+- **Taskbar-Player unter Windows:** Beim Überfahren des Wavo-Eintrags in der Taskleiste erscheinen wieder Vorheriger, Play/Pause, Nächster und Like und bleiben auch nach Maximieren, Vollbild oder Wiederherstellen sichtbar.
+
+## Fixes
+
+- **Taskbar-Steuerung verschwunden:** Die Buttons wurden mit einem von Electron nicht unterstützten Flag übergeben, wodurch die komplette Leiste abgelehnt wurde. Die Steuerung wird jetzt erst angelegt, wenn der Taskleisten-Button existiert, und bei Ansichtswechseln erneuert.
+
 # Neu in Wavo 0.156.1
 
 ## Added

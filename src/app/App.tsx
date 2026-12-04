@@ -14,6 +14,7 @@ import { useTouchBarSync } from "@/features/touchbar";
 import { useExtensionsSync } from "@/features/extensions";
 import { UpdateToastBridge } from "@/features/updater";
 import { OverlayPlayer, useOverlaySync } from "@/features/overlay";
+import { useTaskbarControls } from "@/features/taskbar";
 import { AppRoutes } from "./routes";
 import DeeplinkHandler from "./DeeplinkHandler";
 import EnvironmentWarning from "./EnvironmentWarning";
@@ -52,6 +53,11 @@ function TouchBarSync() {
 
 function OverlaySync() {
   useOverlaySync();
+  return null;
+}
+
+function TaskbarSync() {
+  useTaskbarControls();
   return null;
 }
 
@@ -154,6 +160,7 @@ export default function App() {
         {!isOverlay && <CloudSyncBridge />}
         <AppleEmojiProvider>
           <I18nProvider>
+            <TaskbarSync />
             <ToastProvider>
               <OfflineDownloadsSync />
               <UpdateToastBridge />

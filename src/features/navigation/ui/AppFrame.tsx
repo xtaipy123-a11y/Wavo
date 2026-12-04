@@ -262,6 +262,7 @@ export default function AppFrame({ children }: AppFrameProps) {
   const isBackNavigableRoute =
     pathname === "/artist" ||
     pathname === "/library/playlist" ||
+    pathname === "/recap/playlist" ||
     pathname === "/collection";
   const handleEscapeFallback = useCallback(() => {
     if (queuePopupOpen || searchOpen || isFullscreenPlayer) return false;

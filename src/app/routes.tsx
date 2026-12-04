@@ -9,6 +9,8 @@ import PlayerPage from "@/features/player/ui/FullscreenPlayer";
 import FriendsPage from "@/features/social/FriendsPage";
 import DownloadsPage from "@/features/downloads/DownloadsPage";
 import UploadsPage from "@/features/uploads/UploadsPage";
+import RecapPage from "@/features/recap/ui/RecapPage";
+import RecapPlaylistPage from "@/features/recap/ui/RecapPlaylistPage";
 
 export function AppRoutes() {
   return (
@@ -24,6 +26,8 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/settings" element={<Navigate to="/" replace />} />
       <Route path="/player" element={<PlayerPage />} />
+      <Route path="/recap" element={<RecapPage />} />
+      <Route path="/recap/playlist" element={<RecapPlaylistPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

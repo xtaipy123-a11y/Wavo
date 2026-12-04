@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell, screen, dialog, session, nativeImage, powerSaveBlocker, safeStorage, globalShortcut } from "electron";
+import { app, BrowserWindow, ipcMain, shell, screen, dialog, session, nativeImage, powerSaveBlocker, safeStorage, globalShortcut, type NativeImage, type ThumbarButton } from "electron";
 import { autoUpdater } from "electron-updater";
 import path from "node:path";
 import fs from "node:fs";
@@ -39,6 +39,7 @@ import { createSleepBlocker } from "./sleep-blocker.js";
 import { DiscordPresence } from "./discord-presence.js";
 import { createGlobalShortcutRegistry } from "./global-shortcuts.js";
 import { applyBrandingIcon, stopBrandingWorker, warmBrandingShortcuts } from "./branding-icon.js";
+import { TASKBAR_ICONS } from "./taskbarIcons.js";
 import { DEFAULT_SHORTCUTS, getShortcutActivationScope, type ShortcutsSettings, type ShortcutRegistrationResult } from "../src/features/shortcuts/types";
 
 // root error handling for main process
@@ -115,7 +116,158 @@ const DEFAULT_WINDOW_HEIGHT = 780;
 const MIN_WINDOW_WIDTH = 760;
 const MIN_WINDOW_HEIGHT = 520;
 
+// Windows taskbar thumbnail toolbar: the small media controls that appear when
+// hovering the app's taskbar entry. Keep the payload tiny — it only changes when
+// the track, playback state or like state changes, never on every tick.
+type TaskbarActionType = "prev" | "toggle" | "next" | "like";
+
+interface TaskbarPlayback {
+  hasTrack?: boolean;
+  isPlaying?: boolean;
+  isLiked?: boolean;
+  labels?: Partial<Record<"prev" | "play" | "pause" | "next" | "like" | "unlike", string>>;
+}
+
+const DEFAULT_TASKBAR_LABELS = {
+  prev: "Previous track",
+  play: "Play",
+  pause: "Pause",
+  next: "Next track",
+  like: "Add to favorites",
+  unlike: "Remove from favorites",
+};
+
+const taskbarState: Required<Omit<TaskbarPlayback, "labels">> & {
+  labels: typeof DEFAULT_TASKBAR_LABELS;
+} = {
+  hasTrack: false,
+  isPlaying: false,
+  isLiked: false,
+  labels: DEFAULT_TASKBAR_LABELS,
+};
+
+const taskbarIconCache = new Map<string, NativeImage>();
+
+function taskbarIcon(name: keyof typeof TASKBAR_ICONS): NativeImage {
+  const cached = taskbarIconCache.get(name);
+  if (cached) return cached;
+  const image = nativeImage.createFromBuffer(
+    Buffer.from(TASKBAR_ICONS[name], "base64"),
+  );
+  taskbarIconCache.set(name, image);
+  return image;
+}
+
+function applyTaskbarControls(): boolean {
+  if (process.platform !== "win32") return false;
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+
+  const labels = taskbarState.labels;
+  const definitions: Array<{
+    icon: keyof typeof TASKBAR_ICONS;
+    tooltip: string;
+    action: TaskbarActionType;
+  }> = [
+    { icon: "prev", tooltip: labels.prev, action: "prev" },
+    {
+      icon: taskbarState.isPlaying ? "pause" : "play",
+      tooltip: taskbarState.isPlaying ? labels.pause : labels.play,
+      action: "toggle",
+    },
+    { icon: "next", tooltip: labels.next, action: "next" },
+    {
+      icon: taskbarState.isLiked ? "like-filled" : "like",
+      tooltip: taskbarState.isLiked ? labels.unlike : labels.like,
+      action: "like",
+    },
+  ];
+
+  // Keep the buttons interactive even before a track exists. Windows caches the
+  // disabled state of a thumbnail toolbar aggressively, which previously left
+  // the controls permanently greyed out; the renderer ignores no-op actions.
+  //
+  // Note: do NOT pass `flags: ["enabled"]`. Electron only understands
+  // "disabled", "dismissonclick", "nobackground", "hidden" and "noninteractive"
+  // and rejects the whole toolbar for unknown flags. Enabled is the default.
+  const buttons: ThumbarButton[] = definitions.map((definition) => ({
+    icon: taskbarIcon(definition.icon),
+    tooltip: definition.tooltip,
+    click: () => {
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      mainWindow.webContents.send("taskbar:action", {
+        type: definition.action,
+      });
+    },
+  }));
+
+  try {
+    const applied = mainWindow.setThumbarButtons(buttons);
+    if (!applied) {
+      console.warn("taskbar controls were not applied (no taskbar button yet)");
+    }
+    return applied;
+  } catch (error) {
+    console.warn("taskbar controls unavailable:", error);
+    return false;
+  }
+}
+
+// The first `setThumbarButtons` call is only allowed once Windows has actually
+// created the taskbar button for the window. Electron latches its internal
+// "buttons were added" flag even when that very first add fails, and every
+// later call then becomes an update for a toolbar that never existed — the
+// controls stay invisible until the app restarts. So the first add is deferred
+// until the window has been visible for a moment, and all other callers go
+// through the same gate. (This is the reason the controls kept disappearing.)
+let taskbarPrimed = false;
+let taskbarPrimeTimer: ReturnType<typeof setTimeout> | null = null;
+
+function primeTaskbarControls(delay = 1_200): void {
+  if (taskbarPrimed || taskbarPrimeTimer) return;
+  taskbarPrimeTimer = setTimeout(() => {
+    taskbarPrimeTimer = null;
+    if (taskbarPrimed || !mainWindow || mainWindow.isDestroyed()) return;
+    taskbarPrimed = applyTaskbarControls();
+    if (taskbarPrimed) {
+      // Reflect the latest track/like state once more after the first add.
+      setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed()) applyTaskbarControls();
+      }, 300);
+    }
+  }, delay);
+}
+
+function refreshTaskbarControls(): void {
+  if (!taskbarPrimed) {
+    primeTaskbarControls();
+    return;
+  }
+  applyTaskbarControls();
+  setTimeout(() => {
+    if (mainWindow && !mainWindow.isDestroyed()) applyTaskbarControls();
+  }, 250);
+}
+
+function updateTaskbarPlayback(playback: TaskbarPlayback | null): void {
+  const next = playback ?? {};
+  taskbarState.hasTrack = Boolean(next.hasTrack);
+  taskbarState.isPlaying = Boolean(next.isPlaying);
+  taskbarState.isLiked = Boolean(next.isLiked);
+  taskbarState.labels = {
+    ...DEFAULT_TASKBAR_LABELS,
+    ...(next.labels ?? {}),
+  };
+  refreshTaskbarControls();
+}
+
 function createWindow() {
+  // A recreated window needs its own taskbar button, so reset the prime gate.
+  taskbarPrimed = false;
+  if (taskbarPrimeTimer) {
+    clearTimeout(taskbarPrimeTimer);
+    taskbarPrimeTimer = null;
+  }
+
   mainWindow = new BrowserWindow({
     title: "Wavo",
     icon: path.join(process.env.VITE_PUBLIC!, "icon.png"),
@@ -140,6 +292,11 @@ function createWindow() {
     },
   });
 
+  // Windows taskbar thumbnail toolbar (prev / play-pause / next / like). The
+  // first add is deferred until the taskbar button exists — see
+  // primeTaskbarControls().
+  primeTaskbarControls();
+
   // sync window state changes to renderer
   const broadcastWindowState = () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -150,10 +307,26 @@ function createWindow() {
     });
   };
 
-  mainWindow.on("maximize", broadcastWindowState);
-  mainWindow.on("unmaximize", broadcastWindowState);
-  mainWindow.on("enter-full-screen", broadcastWindowState);
-  mainWindow.on("leave-full-screen", broadcastWindowState);
+  // Windows re-creates the taskbar button on several transitions (maximize,
+  // fullscreen, restore, display change) and silently drops the thumbnail
+  // toolbar when it does. Re-apply on every transition, plus once more shortly
+  // after it, because the new taskbar button may only exist a moment later.
+  mainWindow.on("maximize", () => {
+    broadcastWindowState();
+    refreshTaskbarControls();
+  });
+  mainWindow.on("unmaximize", () => {
+    broadcastWindowState();
+    refreshTaskbarControls();
+  });
+  mainWindow.on("enter-full-screen", () => {
+    broadcastWindowState();
+    refreshTaskbarControls();
+  });
+  mainWindow.on("leave-full-screen", () => {
+    broadcastWindowState();
+    refreshTaskbarControls();
+  });
   mainWindow.on("minimize", () => {
     broadcastWindowState();
     if (!mainWindow || mainWindow.isDestroyed()) return;
@@ -163,9 +336,15 @@ function createWindow() {
     broadcastWindowState();
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.webContents.send("window:restored");
+    refreshTaskbarControls();
   });
   mainWindow.on("hide", broadcastWindowState);
-  mainWindow.on("show", broadcastWindowState);
+  mainWindow.on("show", () => {
+    broadcastWindowState();
+    refreshTaskbarControls();
+  });
+  mainWindow.on("focus", refreshTaskbarControls);
+  mainWindow.on("ready-to-show", refreshTaskbarControls);
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https:") || url.startsWith("http:")) {
@@ -232,7 +411,13 @@ function createWindow() {
   // renderer ready, deliver any cold-start deeplink waiting in the queue
   mainWindow.webContents.on("did-finish-load", () => {
     flushPendingDeeplink();
+    // The taskbar button may not exist during window construction, so this
+    // only applies the toolbar once the deferred prime has succeeded.
+    refreshTaskbarControls();
   });
+
+  // (Taskbar re-application is wired up with the other window lifecycle
+  // handlers above, so maximize/fullscreen/restore also refresh it.)
 
   mainWindow.on("closed", () => {
     discordPresence.update(null);
@@ -245,6 +430,12 @@ function createWindow() {
 
   touchBarManager?.setMainWindow(mainWindow);
   overlayManager?.setMainWindow(mainWindow);
+}
+
+// Windows taskbar integration (thumbnail toolbar, jump lists) needs a stable
+// AppUserModelID. electron-builder uses this same id for the packaged app.
+if (process.platform === "win32") {
+  app.setAppUserModelId("com.wavo.desktop");
 }
 
 // Single instance lock
@@ -277,6 +468,11 @@ if (!gotTheLock) {
     warmBrandingShortcuts();
     ipcMain.on("discord:update-playback", (event, playback: unknown) => {
       if (event.sender === mainWindow?.webContents) discordPresence.update(playback);
+    });
+    ipcMain.on("taskbar:update-playback", (event, playback: unknown) => {
+      if (event.sender === mainWindow?.webContents) {
+        updateTaskbarPlayback(playback as TaskbarPlayback | null);
+      }
     });
     if (!app.isPackaged && process.env.WAVO_DEV_SIGNING_SECRET) {
       setDevSigningSecret(process.env.WAVO_DEV_SIGNING_SECRET);

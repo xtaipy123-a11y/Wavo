@@ -123,6 +123,8 @@ export interface WavoElectronApi {
   overlayUpdateState: (state: any) => void;
   onOverlayAction: (cb: (action: any) => void) => () => void;
   sendOverlayAction: (action: any) => void;
+  taskbarUpdatePlayback?: (state: unknown) => void;
+  onTaskbarAction?: (cb: (action: { type: string }) => void) => () => void;
   toggleOverlay: () => Promise<boolean>;
   isOverlayOpen: () => Promise<boolean>;
   closeOverlay: () => void;
@@ -149,6 +151,14 @@ const isHyprland = Boolean(
 
 const api: WavoElectronApi = {
   discordUpdatePlayback: (playback) => ipcRenderer.send("discord:update-playback", playback),
+  taskbarUpdatePlayback: (state) => ipcRenderer.send("taskbar:update-playback", state),
+  onTaskbarAction: (cb) => {
+    const listener = (_event: unknown, action: { type: string }) => cb(action);
+    ipcRenderer.on("taskbar:action", listener);
+    return () => {
+      ipcRenderer.removeListener("taskbar:action", listener);
+    };
+  },
   platform: process.platform,
   isHyprland,
   minimize: () => ipcRenderer.invoke("window:minimize"),

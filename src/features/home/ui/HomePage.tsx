@@ -14,6 +14,8 @@ import SongCard from "@/features/player/ui/SongCard";
 import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
 import { useTranslation } from "@/languages";
 import { useIsContentTransparent } from "@/features/settings/store/customizationStore";
+import RecapBanner from "@/features/recap/ui/RecapBanner";
+import RecapArchiveSection from "@/features/recap/ui/RecapArchiveSection";
 import {
   FireFill,
   TimeFill,
@@ -66,6 +68,50 @@ export default function HomePage() {
   const quickRecentItems = useMemo(() => {
     return (recentlyPlayed || []).slice(0, 5);
   }, [recentlyPlayed]);
+
+  // Real artwork for the recap banner collage: song covers, album covers and
+  // singer profile pictures. Listening history wins; discovery fills the rest
+  // so a fresh account still gets a rich banner instead of empty placeholders.
+  const recapArtwork = useMemo(() => {
+    const trackCovers: string[] = [];
+    const albumCovers: string[] = [];
+    const artistImages: string[] = [];
+
+    for (const entry of recentlyPlayed || []) {
+      if (entry.type === "track" && entry.item.coverUrl) {
+        trackCovers.push(entry.item.coverUrl);
+      } else if (entry.type === "album" && entry.item.coverUrl) {
+        albumCovers.push(entry.item.coverUrl);
+      } else if (entry.type === "artist" && entry.item.imageUrl) {
+        artistImages.push(entry.item.imageUrl);
+      }
+    }
+
+    for (const entry of discovery.tracks) {
+      if (entry.type === "track" && entry.item.coverUrl) {
+        trackCovers.push(entry.item.coverUrl);
+      }
+    }
+    for (const entry of discovery.albums) {
+      if (entry.type === "album" && entry.item.coverUrl) {
+        albumCovers.push(entry.item.coverUrl);
+      }
+    }
+    for (const entry of discovery.artists) {
+      if (entry.type === "artist" && entry.item.imageUrl) {
+        artistImages.push(entry.item.imageUrl);
+      }
+    }
+
+    const unique = (values: string[], limit: number) =>
+      Array.from(new Set(values.filter(Boolean))).slice(0, limit);
+
+    return {
+      trackCovers: unique(trackCovers, 8),
+      albumCovers: unique(albumCovers, 6),
+      artistImages: unique(artistImages, 4),
+    };
+  }, [discovery, recentlyPlayed]);
 
   const quickCardClass = hasCustomBg
     ? "apple-glass-action"
@@ -166,6 +212,10 @@ export default function HomePage() {
             })}
           </div>
         </div>
+
+        {/* Seasonal Wavo Recap: banner while active, archive afterwards */}
+        <RecapBanner artwork={recapArtwork} />
+        <RecapArchiveSection />
 
         {isLoading && !hasDiscovery && <HomePageSkeleton glowClass={glowClass} showQuickGrid={false} />}
         {error && !hasDiscovery && (

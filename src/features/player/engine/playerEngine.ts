@@ -898,13 +898,8 @@ class PlayerEngine {
     this.originalUpcomingQueue = [];
   }
 
-  private getActiveDislikedTrackIds(context?: string | null): Set<string> {
-    // The disliked-songs management page must be able to preview its entries.
-    const activeContext =
-      context === undefined ? usePlayerStore.getState().playbackContext : context;
-    if (activeContext === "disliked") {
-      return new Set();
-    }
+  private getActiveDislikedTrackIds(_context?: string | null): Set<string> {
+    // Disliked tracks are always excluded from playback, shuffle and queue.
     return getDislikedTrackIds();
   }
 

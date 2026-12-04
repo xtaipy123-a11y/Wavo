@@ -20,7 +20,12 @@ import {
   Search2Line,
   AddLine,
   Search3Fill,
+  SparklesFill,
 } from "@mingcute/react";
+import {
+  DEFAULT_RECAP_PLAYLIST_PALETTE,
+  getRecapPlaylistMeta,
+} from "@/features/recap/recapPlaylistRegistry";
 
 interface LibraryGridProps {
   items: LibraryItemViewModel[];
@@ -91,6 +96,12 @@ function useItemMenuItems(item: LibraryItemViewModel): DropdownMenuItem[] {
 
 function LibraryItemCard({ item }: { item: LibraryItemViewModel }) {
   const menuItems = useItemMenuItems(item);
+  const { t } = useTranslation();
+  const recap =
+    item.kind === "playlist" ? getRecapPlaylistMeta(item.id, item.title) : null;
+  const href = recap
+    ? `/recap/playlist?id=${encodeURIComponent(item.id)}&year=${recap.year}`
+    : item.href;
 
   if (item.kind === "album") {
     return (
@@ -111,8 +122,11 @@ function LibraryItemCard({ item }: { item: LibraryItemViewModel }) {
       imageUrl={item.imageUrl}
       coverUrls={item.coverUrls}
       variant={item.kind === "artist" ? "artist" : "playlist"}
-      href={item.href}
+      href={href}
       menuItems={menuItems}
+      recap={Boolean(recap)}
+      recapBadge={t("recap.playlist_page.badge")}
+      recapPalette={recap?.palette ?? DEFAULT_RECAP_PLAYLIST_PALETTE}
     />
   );
 }
@@ -121,6 +135,11 @@ function LibraryItemRow({ item }: { item: LibraryItemViewModel }) {
   const menuItems = useItemMenuItems(item);
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const recap =
+    item.kind === "playlist" ? getRecapPlaylistMeta(item.id, item.title) : null;
+  const href = recap
+    ? `/recap/playlist?id=${encodeURIComponent(item.id)}&year=${recap.year}`
+    : item.href;
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{
     x: number;
@@ -141,43 +160,71 @@ function LibraryItemRow({ item }: { item: LibraryItemViewModel }) {
   return (
     <div
       onContextMenu={handleContextMenu}
-      onClick={() => navigate(item.href)}
+      onClick={() => navigate(href)}
       className="w-full flex items-center justify-between rounded-md p-[8px] outline-none transition-colors duration-150 ease-out cursor-pointer hover:bg-border-alpha-14 select-none"
     >
       <div className="flex items-center gap-[16px] min-w-0">
         <div
-          className={`relative h-[48px] w-[48px] shrink-0 overflow-hidden bg-border-alpha-14 ${
-            item.kind === "artist" ? "rounded-full" : "rounded-md"
-          }`}
+          className={`relative h-[48px] w-[48px] shrink-0 overflow-hidden ${
+            recap ? "p-[2px]" : "bg-border-alpha-14"
+          } ${item.kind === "artist" ? "rounded-full" : "rounded-md"}`}
+          style={
+            recap
+              ? {
+                  background: `linear-gradient(135deg, ${
+                    recap.palette[0]
+                  }, ${recap.palette[1]} 50%, ${recap.palette[2]})`,
+                }
+              : undefined
+          }
         >
-          {item.imageUrl ? (
-            <CoverImage
-              src={item.imageUrl}
-              alt={item.title}
-              fill
-              sizes="48px"
-              placeholder="blur"
-              blurDataURL="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMTIxMjEyIi8+PC9zdmc+"
-              className="object-cover pointer-events-none"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-text-tertiary">
-              <PlaylistFill size={20} />
-            </div>
+          <div
+            className={`relative h-full w-full overflow-hidden ${
+              item.kind === "artist" ? "rounded-full" : "rounded-[4px]"
+            } ${recap ? "bg-bg-panel" : ""}`}
+          >
+            {item.imageUrl ? (
+              <CoverImage
+                src={item.imageUrl}
+                alt={item.title}
+                fill
+                sizes="48px"
+                placeholder="blur"
+                blurDataURL="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMTIxMjEyIi8+PC9zdmc+"
+                className="object-cover pointer-events-none"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-text-tertiary">
+                {recap ? <SparklesFill size={20} /> : <PlaylistFill size={20} />}
+              </div>
+            )}
+          </div>
+          {recap && (
+            <span className="absolute left-1 top-1 z-10 flex h-[15px] w-[15px] items-center justify-center rounded-full bg-black/60 text-white backdrop-blur">
+              <SparklesFill size={9} />
+            </span>
           )}
         </div>
 
         <div className="min-w-0 flex flex-col gap-[2px]">
-          <h3
-            className="m-0 max-w-[min(52vw,560px)] overflow-hidden text-ellipsis whitespace-nowrap text-[16px] leading-[1.2] text-text-primary"
-            style={{
-              fontFamily: "var(--font-inter), sans-serif",
-              fontWeight: 400,
-            }}
-            title={item.title}
-          >
-            {item.title}
-          </h3>
+          <div className="flex min-w-0 items-center gap-[7px]">
+            <h3
+              className="m-0 max-w-[min(52vw,560px)] overflow-hidden text-ellipsis whitespace-nowrap text-[16px] leading-[1.2] text-text-primary"
+              style={{
+                fontFamily: "var(--font-inter), sans-serif",
+                fontWeight: 400,
+              }}
+              title={item.title}
+            >
+              {item.title}
+            </h3>
+            {recap && (
+              <span className="inline-flex shrink-0 items-center gap-[3px] rounded-full bg-border-alpha-14 px-[6px] py-[2px] text-[8px] font-bold uppercase tracking-[0.12em] text-text-secondary">
+                <SparklesFill size={8} />
+                {t("recap.playlist_page.badge")}
+              </span>
+            )}
+          </div>
           <p
             className="m-0 flex min-w-0 items-center text-[15px] leading-[1.2] overflow-hidden text-text-secondary"
             style={{
